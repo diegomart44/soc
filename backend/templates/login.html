@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block header %}Iniciar sesión{% endblock %}
+{% block subheader %}SOC - Bitácora{% endblock %}
+{% block content %}
+<div class="card" style="max-width:520px">
+  <form method="post" style="display:grid;gap:12px">
+    {% csrf_token %}
+    <div>
+      <label class="muted">Usuario</label>
+      <input name="username" autocomplete="username" required>
+    </div>
+    <div>
+      <label class="muted">Contraseña</label>
+      <input type="password" name="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn success" type="submit">Entrar</button>
+  </form>
+</div>
+{% endblock %}

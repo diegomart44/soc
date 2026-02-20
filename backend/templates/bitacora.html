@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Bitácora{% endblock %}
+{% block header %}Bitácora SOC{% endblock %}
+{% block subheader %}Buscar, filtrar y exportar{% endblock %}
+
+{% block top_actions %}
+  <a class="btn" href="/export/excel/">Exportar Excel</a>
+  <a class="btn" href="/export/pdf/">Exportar PDF</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <form method="get" style="display:grid;grid-template-columns: 2fr 1fr 1fr 1fr auto; gap:10px; align-items:end">
+    <div>
+      <label class="muted">Buscar</label>
+      <input name="q" value="{{ request.GET.q }}" placeholder="código, descripción, IP, etc.">
+    </div>
+    <div>
+      <label class="muted">Tipo</label>
+      <select name="tipo">
+        <option value="">Todos</option>
+        {% for v in options.TIPO %}
+          <option value="{{ v }}" {% if request.GET.tipo == v %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="muted">Estado</label>
+      <select name="estado">
+        <option value="">Todos</option>
+        {% for v in options.ESTADO %}
+          <option value="{{ v }}" {% if request.GET.estado == v %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="muted">Severidad</label>
+      <select name="severidad">
+        <option value="">Todas</option>
+        {% for v in options.SEVERIDAD %}
+          <option value="{{ v }}" {% if request.GET.severidad == v %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn success" type="submit">Filtrar</button>
+      <a class="btn" href="/bitacora/">Limpiar</a>
+    </div>
+  </form>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th><th>Fecha</th><th>Tipo</th><th>Severidad</th><th>Estado</th>
+          <th>Componente</th><th>Asignado</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in page_obj %}
+          <tr>
+            <td><a class="link" href="/eventos/{{ ev.id }}/">{{ ev.event_code }}</a></td>
+            <td>{{ ev.fecha|date:"Y-m-d" }}</td>
+            <td>{{ ev.tipo }}</td>
+            <td>{{ ev.severidad }}</td>
+            <td>{{ ev.estado }}</td>
+            <td>{{ ev.componente }}</td>
+            <td>{{ ev.responsable }}</td>
+            <td style="text-align:right">
+              <a class="btn" href="/eventos/{{ ev.id }}/">Ver</a>
+              {% if is_boss %}
+                <a class="btn" href="/eventos/{{ ev.id }}/editar/">Editar</a>
+              {% endif %}
+              <a class="btn" href="/eventos/{{ ev.id }}/auditoria/">Auditoría</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="muted">Sin resultados</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px">
+    <div class="muted">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      {% if page_obj.has_previous %}
+        <a class="btn" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
+      {% endif %}
+      {% if page_obj.has_next %}
+        <a class="btn" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Siguiente</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

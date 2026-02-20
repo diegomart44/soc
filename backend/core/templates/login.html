@@ -1,0 +1,161 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Centro de Operaciones de Seguridad - Bitácora</title>
+  <style>
+    body{
+      font-family: Arial;
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: linear-gradient(180deg,#eaf0f7 0%, #eef2f7 60%, #eaf0f7 100%);
+      padding:20px;
+    }
+    .wrap{width:100%;max-width:980px;display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:stretch}
+    .side{
+      background:#ffffff;
+      border-radius:18px;
+      box-shadow:0 10px 30px rgba(0,0,0,.10);
+      padding:22px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .card{
+      background:#ffffff;
+      border-radius:18px;
+      box-shadow:0 10px 30px rgba(0,0,0,.10);
+      padding:22px;
+    }
+    .logo{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:12px;
+      border-radius:14px;
+      background:#f6f9ff;
+      border:1px solid #e5e9f2;
+    }
+    .logo img{height:46px}
+    .title{margin-top:14px}
+    .title h1{margin:0;font-size:22px;color:#1f3a56}
+    .title .sub{margin-top:6px;color:#556;font-size:14px}
+    .pill{
+      display:inline-block;
+      margin-top:10px;
+      font-size:12px;
+      color:#1f3a56;
+      background:#e8f0ff;
+      border:1px solid #cfe0ff;
+      padding:6px 10px;
+      border-radius:999px;
+    }
+    label{display:block;color:#334;font-size:13px;margin:10px 0 6px}
+    input{
+      width:100%;
+      box-sizing:border-box;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid #d8e0ee;
+      outline:none;
+      font-size:14px;
+      background:#fff;
+    }
+    input:focus{border-color:#1f3a56;box-shadow:0 0 0 3px rgba(31,58,86,.12)}
+    .btn{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:0;
+      background:#1f3a56;
+      color:#fff;
+      font-weight:bold;
+      cursor:pointer;
+      margin-top:14px;
+    }
+    .btn:hover{filter:brightness(.95)}
+    .msg{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:12px;
+      background:#fff4f4;
+      border:1px solid #ffd1d1;
+      color:#8b1d1d;
+      font-size:13px;
+    }
+    .muted{color:#667;font-size:12px}
+    .footer{margin-top:14px;color:#667;font-size:12px}
+    @media (max-width:900px){
+      .wrap{grid-template-columns:1fr}
+      .side{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- Panel informativo -->
+    <div class="side">
+      <div>
+        <div class="logo">
+          <img src="{% static 'core/logo.png' %}" alt="Cooperativa Medalla Milagrosa">
+        </div>
+
+        <div class="title">
+          <h1>Centro de Operaciones de Seguridad</h1>
+          <div class="sub">Bitácora SOC / SIEM — Registro, seguimiento y auditoría de eventos.</div>
+          <div class="pill">Acceso interno • Uso restringido</div>
+        </div>
+
+        <div style="margin-top:16px;color:#445;font-size:13px;line-height:1.5">
+          • Cargá incidentes, vulnerabilidades y falsos positivos<br>
+          • Buscá por IP, ticket, severidad y fechas<br>
+          • Auditoría automática de cambios por usuario
+        </div>
+      </div>
+
+      <div class="footer">
+        © Cooperativa Medalla Milagrosa — SOC
+      </div>
+    </div>
+
+    <!-- Login -->
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <img src="{% static 'core/logo.png' %}" alt="Logo" style="height:34px">
+        <div>
+          <div style="font-weight:bold;color:#1f3a56">Bitácora SOC</div>
+          <div class="muted">Ingresá con tu usuario y contraseña</div>
+        </div>
+      </div>
+
+      {% if messages %}
+        {% for m in messages %}
+          <div class="msg">{{ m }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+
+        <label>Usuario</label>
+        <input name="username" placeholder="Ej: nino">
+
+        <label>Contraseña</label>
+        <input type="password" name="password" placeholder="••••••••">
+
+        <button class="btn">Ingresar</button>
+      </form>
+
+      <div class="footer">
+        Si no tenés usuario, pedí al administrador del SOC.
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

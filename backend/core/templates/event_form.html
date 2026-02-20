@@ -1,0 +1,178 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>{% if mode == 'new' %}Nuevo evento{% else %}Editar evento{% endif %}</title>
+  <style>
+    body{font-family:Arial;background:#eef2f7;margin:0;padding:20px}
+    .wrap{max-width:1100px;margin:0 auto}
+    .card{background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.10);padding:16px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    label{font-size:13px;color:#445}
+    input,select,textarea{width:100%;padding:9px;border:1px solid #d8e0ee;border-radius:10px;box-sizing:border-box}
+    textarea{min-height:90px}
+    .btn{display:inline-block;padding:9px 12px;border-radius:10px;background:#1f3a56;color:#fff;border:0;cursor:pointer;text-decoration:none}
+    a{color:#1f3a56;text-decoration:none}
+    .muted{font-size:12px;color:#667;margin-top:4px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <p><a href="/">← Volver</a></p>
+
+  <div class="card">
+    <h2 style="margin-top:0">
+      {% if mode == 'new' %}➕ Nuevo evento{% else %}✏️ Editar evento{% endif %}
+    </h2>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="grid">
+        <div>
+          <label>Código</label>
+          <input
+            value="{% if event %}{{event.event_code}}{% else %}(Se genera automáticamente al guardar){% endif %}"
+            readonly
+            style="background:#f5f7fb"
+          >
+          <div class="muted">Se genera automáticamente según el Tipo.</div>
+        </div>
+
+        <div>
+          <label>Fecha</label>
+          <input type="date" name="date" value="{% if event %}{{event.date|date:'Y-m-d'}}{% endif %}">
+        </div>
+
+        <div>
+          <label>Nro Incidente / Ticket</label>
+          <input name="ticket" value="{{event.ticket|default:''}}" placeholder="SOC-123 / INC-...">
+        </div>
+
+        <div>
+          <label>Tipo</label>
+          <select name="type" required>
+            <option value="">--</option>
+            {% for x in options.types %}
+              <option value="{{x}}" {% if event and event.type == x %}selected{% endif %}>{{x}}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label>Severidad</label>
+          <select name="severity">
+            <option value="">--</option>
+            {% for x in options.severities %}
+              <option value="{{x}}" {% if event and event.severity == x %}selected{% endif %}>{{x}}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label>Estado</label>
+          <select name="status">
+            <option value="">--</option>
+            {% for x in options.statuses %}
+              <option value="{{x}}" {% if event and event.status == x %}selected{% endif %}>{{x}}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label>Componente</label>
+          <select name="component">
+            <option value="">--</option>
+            {% for x in options.components %}
+              <option value="{{x}}" {% if event and event.component == x %}selected{% endif %}>{{x}}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label>Fuente</label>
+          <select name="source">
+            <option value="">--</option>
+            {% for x in options.sources %}
+              <option value="{{x}}" {% if event and event.source == x %}selected{% endif %}>{{x}}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label>Área Responsable</label>
+          <select name="area">
+            <option value="">--</option>
+            {% for x in options.areas %}
+              <option value="{{x}}" {% if event and event.area == x %}selected{% endif %}>{{x}}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label>IP Origen</label>
+          <input name="src_ip" value="{{event.src_ip|default:''}}" placeholder="192.168.1.10">
+        </div>
+
+        <div>
+          <label>IP Destino</label>
+          <input name="dst_ip" value="{{event.dst_ip|default:''}}" placeholder="10.1.1.10">
+        </div>
+
+        <div>
+          <label>Geolocalización</label>
+          <select name="geolocation">
+            <option value="">--</option>
+            {% for x in options.geos %}
+              <option value="{{x}}" {% if event and event.geolocation == x %}selected{% endif %}>{{x}}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label>Reputación</label>
+          <select name="reputation">
+            <option value="">--</option>
+            {% for x in options.reputations %}
+              <option value="{{x}}" {% if event and event.reputation == x %}selected{% endif %}>{{x}}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label>Responsable</label>
+          <input name="responsible" value="{{event.responsible|default:''}}">
+        </div>
+
+        <div style="grid-column:1/-1">
+          <label>Alerta</label>
+          <input name="alert" value="{{event.alert|default:''}}">
+        </div>
+
+        <div style="grid-column:1/-1">
+          <label>Descripción</label>
+          <textarea name="description">{{event.description|default:''}}</textarea>
+        </div>
+
+        <div style="grid-column:1/-1">
+          <label>Seguimiento</label>
+          <textarea name="follow_up">{{event.follow_up|default:''}}</textarea>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" type="submit">💾 Guardar</button>
+
+        {% if event %}
+          <a class="btn" href="/eventos/{{event.id}}/" style="background:#444">Cancelar</a>
+          <a class="btn" href="/eventos/{{event.id}}/auditoria/" style="background:#2b5d86">📜 Ver auditoría</a>
+        {% else %}
+          <a class="btn" href="/" style="background:#444">Cancelar</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+</html>

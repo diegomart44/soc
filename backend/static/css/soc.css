@@ -1,0 +1,191 @@
+:root{
+  --bg:#0b1220;
+  --panel:#0f1b33;
+  --card:#0d1a31;
+  --muted:#94a3b8;
+  --text:#e5e7eb;
+  --line:rgba(148,163,184,.18);
+  --accent:#22c55e;
+  --accent2:#38bdf8;
+  --danger:#ef4444;
+  --warn:#f59e0b;
+  --shadow: 0 18px 55px rgba(0,0,0,.35);
+}
+
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  background: radial-gradient(1100px 600px at 20% 0%, rgba(56,189,248,.12), transparent 60%),
+              radial-gradient(900px 600px at 80% 10%, rgba(34,197,94,.12), transparent 55%),
+              var(--bg);
+  color:var(--text);
+}
+
+a{color:inherit;text-decoration:none}
+.container{max-width:1320px;margin:0 auto;padding:22px}
+
+.shell{display:grid;grid-template-columns:260px 1fr;gap:18px}
+.sidebar{
+  background: linear-gradient(180deg, rgba(15,27,51,.92), rgba(11,18,32,.95));
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px;
+  box-shadow: var(--shadow);
+  position:sticky; top:18px; height: calc(100vh - 36px);
+  overflow:auto;
+}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{
+  width:36px;height:36px;border-radius:12px;
+  background:linear-gradient(135deg, rgba(56,189,248,.9), rgba(34,197,94,.9));
+  box-shadow:0 10px 30px rgba(56,189,248,.25);
+}
+.brand h1{font-size:16px;margin:0}
+.brand small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+
+.nav{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.nav a{
+  padding:10px 12px;border-radius:12px;
+  border:1px solid transparent;
+  color:rgba(229,231,235,.92);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav a:hover{background:rgba(148,163,184,.07);border-color:var(--line)}
+.nav a.active{background:rgba(56,189,248,.10);border-color:rgba(56,189,248,.25)}
+
+.sidebox{
+  margin-top:14px;
+  border-top:1px solid var(--line);
+  padding-top:14px;
+}
+.userrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.userrow .u{display:flex;flex-direction:column}
+.userrow .u b{font-size:13px}
+.userrow .u span{font-size:12px;color:var(--muted)}
+.badge{
+  font-size:11px; padding:4px 10px; border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(148,163,184,.07);
+}
+.badge.boss{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.28);color:#bbf7d0}
+.badge.analyst{background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.28);color:#bae6fd}
+
+.main{display:flex;flex-direction:column;gap:14px}
+.topbar{
+  background:rgba(15,27,51,.75);
+  border:1px solid var(--line);
+  border-radius:18px;
+  box-shadow: var(--shadow);
+  padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  backdrop-filter: blur(10px);
+}
+.topbar h2{margin:0;font-size:16px}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+.btn{
+  border:1px solid var(--line);
+  background:rgba(148,163,184,.08);
+  color:var(--text);
+  padding:10px 14px;border-radius:14px;
+  font-weight:600;font-size:13px;
+}
+.btn:hover{background:rgba(148,163,184,.12)}
+.btn.primary{background:rgba(56,189,248,.18);border-color:rgba(56,189,248,.35)}
+.btn.success{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.35)}
+.btn.danger{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.35)}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:1100px){.shell{grid-template-columns:1fr}.sidebar{position:relative;height:auto}}
+@media(max-width:900px){.grid3{grid-template-columns:1fr}}
+
+.card{
+  background:rgba(13,26,49,.78);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:14px;
+  box-shadow: var(--shadow);
+}
+.card h3{margin:0 0 8px 0;font-size:14px;color:rgba(229,231,235,.95)}
+.kpi{font-size:34px;font-weight:800;margin-top:6px}
+
+.tablewrap{overflow:auto;border-radius:16px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:rgba(148,163,184,.06)}
+th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+
+.wrap-anywhere{overflow-wrap:anywhere;word-break:break-word}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+.modal-backdrop.open{display:flex}
+.modal{width:min(980px, 96vw);max-height:88vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.35)}
+.modal .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.modal .modal-body{padding:16px}
+.modal .modal-title{font-weight:800}
+.modal .modal-close{cursor:pointer}
+tbody tr:hover{background:rgba(148,163,184,.06)}
+.link{color:#bae6fd;text-decoration:underline}
+
+.input, select, textarea{
+  width:100%;
+  background:rgba(11,18,32,.65);
+  border:1px solid var(--line);
+  color:var(--text);
+  padding:10px 12px;border-radius:14px;
+  outline:none;
+}
+label{font-size:12px;color:var(--muted);font-weight:700}
+.formgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:900px){.formgrid{grid-template-columns:1fr}}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:900px){.row2{grid-template-columns:1fr}}
+.muted{color:var(--muted);font-size:12px}
+
+
+/* =======================
+   LIGHT THEME (diurno)
+   ======================= */
+body.light{
+  --bg:#f3f6fb;
+  --panel:#ffffff;
+  --card:#ffffff;
+  --muted:#475569;
+  --text:#0f172a;
+  --line:rgba(15,23,42,.10);
+  --accent:#16a34a;
+  --accent2:#0284c7;
+  --danger:#dc2626;
+  --warn:#d97706;
+  --shadow: 0 18px 55px rgba(2,6,23,.12);
+}
+
+body.light{
+  background: radial-gradient(1100px 600px at 20% 0%, rgba(2,132,199,.08), transparent 60%),
+              radial-gradient(900px 600px at 80% 10%, rgba(22,163,74,.08), transparent 55%),
+              var(--bg);
+}
+
+body.light .sidebar{
+  background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(243,246,251,.95));
+}
+body.light .topbar{
+  background:rgba(255,255,255,.85);
+}
+body.light .card{
+  background:rgba(255,255,255,.92);
+}
+body.light .nav a{
+  color:rgba(15,23,42,.92);
+}
+body.light .nav a.active{
+  background:rgba(2,132,199,.10);
+  border-color:rgba(2,132,199,.25);
+}
+body.light .input, body.light select, body.light textarea{
+  background:rgba(255,255,255,.92);
+}
+
+.themerow{margin-top:12px}
+.themerow .btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}

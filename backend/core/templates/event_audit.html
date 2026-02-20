@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Auditoría - {{event.event_code}}</title>
+  <style>
+    body{font-family:Arial;background:#eef2f7;margin:0;padding:20px}
+    a{color:#1f3a56;text-decoration:none}
+    .wrap{max-width:1100px;margin:0 auto}
+    .card{background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.10);padding:16px;margin-bottom:14px}
+    .item{display:grid;grid-template-columns:180px 1fr;gap:12px;padding:12px;border:1px solid #e5e9f2;border-radius:10px;margin-bottom:10px;background:#fff}
+    .when{font-size:12px;color:#556}
+    .who{font-weight:bold;color:#1f3a56}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#1f3a56;color:#fff;font-size:12px;margin-top:6px}
+    .chg{font-size:13px;margin:4px 0}
+    .k{display:inline-block;min-width:220px;color:#223}
+    .old{color:#8b0000}
+    .new{color:#006400}
+    .sep{color:#888}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <p><a href="/eventos/{{event.id}}/">← Volver al evento</a></p>
+
+  <div class="card">
+    <h2 style="margin:0">Auditoría — {{event.event_code}}</h2>
+    <div style="color:#556;margin-top:6px">
+      Tipo: <b>{{event.type}}</b> · Estado: <b>{{event.status}}</b> · Severidad: <b>{{event.severity}}</b>
+    </div>
+  </div>
+
+  <div class="card">
+    {% for t in timeline %}
+      <div class="item">
+        <div>
+          <div class="when">{{t.when}}</div>
+          <div class="who">{{t.who}}</div>
+          <div class="badge">{{t.action}}</div>
+        </div>
+
+        <div>
+          {% if t.changes %}
+            {% for k, old, new in t.changes %}
+              <div class="chg">
+                <span class="k">{{k}}</span>
+                <span class="old">{{old}}</span>
+                <span class="sep">→</span>
+                <span class="new">{{new}}</span>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div style="color:#666;font-size:13px">Sin cambios detectables.</div>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div style="color:#666">Sin auditoría</div>
+    {% endfor %}
+  </div>
+</div>
+</body>
+</html>

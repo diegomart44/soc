@@ -1,0 +1,168 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{% block title %}SOC{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/soc.css' %}">
+</head>
+<body>
+  <div class="container">
+    <div class="shell">
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo"></div>
+          <div>
+            <h1>SOC</h1>
+            <small>Bitácora & Gestión</small>
+          </div>
+        </div>
+
+        {% if user.is_authenticated %}
+        <nav class="nav">
+          <a href="/dashboard/" class="{% if request.path == '/' or request.path == '/dashboard/' %}active{% endif %}">Dashboard</a>
+          <a href="/bitacora/" class="{% if request.path == '/bitacora/' %}active{% endif %}">Bitácora</a>
+          <a href="/auditoria/" class="{% if request.path == '/auditoria/' %}active{% endif %}">Auditoría</a>
+        </nav>
+        {% else %}
+        <nav class="nav">
+          <a href="/login/" class="active">Iniciar sesión</a>
+        </nav>
+        {% endif %}
+
+        <div class="sidebox">
+          {% if user.is_authenticated %}
+          <div class="userrow">
+            <div class="u">
+              <b>{{ user.username }}</b>
+              <span class="muted">Sesión activa</span>
+            </div>
+            {% if is_boss %}
+              <span class="badge boss">JEFE</span>
+            {% else %}
+              <span class="badge analyst">ANALISTA</span>
+            {% endif %}
+          </div>
+          <div class="themerow">
+            <button type="button" class="btn" id="themeToggle" title="Modo nocturno/diurno">
+              <span id="themeIcon">🌙</span> <span id="themeText">Nocturno</span>
+            </button>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+            <a class="btn success" href="/eventos/nuevo/">+ Nuevo evento</a>
+            <a class="btn" href="/logout/">Salir</a>
+          </div>
+          {% endif %}
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <main class="main">
+        <div class="topbar">
+          <div>
+            <h2>{% block header %}SOC{% endblock %}</h2>
+            <div class="muted">{% block subheader %}{% endblock %}</div>
+          </div>
+          <div class="actions">
+            {% block top_actions %}{% endblock %}
+          </div>
+        </div>
+
+        {% if messages %}
+          <div class="card">
+            {% for m in messages %}
+              <div style="margin:6px 0;">
+                <b>{{ m.tags|upper }}</b>: {{ m }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </main>
+
+    </div>
+  </div>
+
+<script>
+(function(){
+  const KEY = 'soc_theme';
+  const btn = document.getElementById('themeToggle');
+  const icon = document.getElementById('themeIcon');
+  const text = document.getElementById('themeText');
+
+  function apply(theme){
+    document.body.classList.toggle('light', theme === 'light');
+    if(icon) icon.textContent = theme === 'light' ? '☀️' : '🌙';
+    if(text) text.textContent = theme === 'light' ? 'Diurno' : 'Nocturno';
+  }
+
+  const saved = localStorage.getItem(KEY) || 'dark';
+  apply(saved);
+
+  if(btn){
+    btn.addEventListener('click', function(){
+      const current = document.body.classList.contains('light') ? 'light' : 'dark';
+      const next = current === 'light' ? 'dark' : 'light';
+      localStorage.setItem(KEY, next);
+      apply(next);
+    });
+  }
+})();
+</script>
+
+<!-- Modal global -->
+<div class="modal-backdrop" id="socModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="socModalTitle">
+    <div class="modal-head">
+      <div class="modal-title" id="socModalTitle">Detalle</div>
+      <button type="button" class="btn modal-close" id="socModalClose">Cerrar</button>
+    </div>
+    <div class="modal-body" id="socModalBody"></div>
+  </div>
+</div>
+
+<script>
+// Modal simple (para auditoría / detalles largos)
+window.SOC_MODAL = {
+  open: function(title, html){
+    const back = document.getElementById('socModal');
+    const t = document.getElementById('socModalTitle');
+    const b = document.getElementById('socModalBody');
+    if(t) t.textContent = title || 'Detalle';
+    if(b) b.innerHTML = html || '';
+    if(back){
+      back.classList.add('open');
+      back.setAttribute('aria-hidden','false');
+    }
+  },
+  close: function(){
+    const back = document.getElementById('socModal');
+    if(back){
+      back.classList.remove('open');
+      back.setAttribute('aria-hidden','true');
+    }
+  }
+};
+
+(function(){
+  const back = document.getElementById('socModal');
+  const btn = document.getElementById('socModalClose');
+  if(btn) btn.addEventListener('click', SOC_MODAL.close);
+  if(back){
+    back.addEventListener('click', function(e){
+      if(e.target === back) SOC_MODAL.close();
+    });
+  }
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') SOC_MODAL.close();
+  });
+})();
+</script>
+</body>
+</html>
+

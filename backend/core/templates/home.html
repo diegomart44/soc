@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Bitácora SOC</title>
+  <style>
+    body{font-family:Arial;background:#eef2f7;margin:0;padding:20px}
+    a{color:#1f3a56;text-decoration:none}
+    .wrap{max-width:1200px;margin:0 auto}
+    .card{background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.10);padding:14px;margin-bottom:14px}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .btn{display:inline-block;padding:8px 12px;border-radius:10px;background:#1f3a56;color:#fff;border:0;cursor:pointer}
+    .btn.gray{background:#444}
+    .panel{background:#f7f9fc;border:1px solid #e5e9f2;border-radius:12px;padding:12px}
+    input,select{width:100%;padding:9px;border:1px solid #d8e0ee;border-radius:10px;box-sizing:border-box}
+    table{border-collapse:collapse;width:100%}
+    th,td{border-bottom:1px solid #eee;padding:10px;font-size:14px}
+    th{background:#1f3a56;color:#fff;text-align:left}
+    th a{color:#fff;text-decoration:none}
+    th a:hover{text-decoration:underline}
+    .muted{color:#556;font-size:13px}
+    .pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+    .pager .btn{padding:6px 10px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <h2 style="margin:0">Bitácora SOC</h2>
+    <div>
+      <a class="btn" href="/eventos/nuevo/">➕ Nuevo evento</a>
+      <a class="btn gray" href="/logout/" style="margin-left:8px">Cerrar sesión</a>
+    </div>
+  </div>
+
+  <!-- PANEL FILTROS -->
+  <div class="card">
+    <div class="panel">
+      <form method="get" style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;align-items:end">
+
+        <div>
+          <div class="muted" style="margin-bottom:4px">Búsqueda</div>
+          <input name="q" value="{{filters.q}}" placeholder="Código, ticket, IP, alerta, texto...">
+        </div>
+
+        <div>
+          <div class="muted" style="margin-bottom:4px">Tipo</div>
+          <select name="type">
+            <option value="">Todos</option>
+            {% for x in options.types %}
+              {% if x %}
+                <option value="{{x}}" {% if filters.type == x %}selected{% endif %}>{{x}}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <div class="muted" style="margin-bottom:4px">Severidad</div>
+          <select name="severity">
+            <option value="">Todas</option>
+            {% for x in options.severities %}
+              {% if x %}
+                <option value="{{x}}" {% if filters.severity == x %}selected{% endif %}>{{x}}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <div class="muted" style="margin-bottom:4px">Estado</div>
+          <select name="status">
+            <option value="">Todos</option>
+            {% for x in options.statuses %}
+              {% if x %}
+                <option value="{{x}}" {% if filters.status == x %}selected{% endif %}>{{x}}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <div class="muted" style="margin-bottom:4px">Componente</div>
+          <select name="component">
+            <option value="">Todos</option>
+            {% for x in options.components %}
+              {% if x %}
+                <option value="{{x}}" {% if filters.component == x %}selected{% endif %}>{{x}}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <div class="muted" style="margin-bottom:4px">Fuente</div>
+          <select name="source">
+            <option value="">Todas</option>
+            {% for x in options.sources %}
+              {% if x %}
+                <option value="{{x}}" {% if filters.source == x %}selected{% endif %}>{{x}}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <div class="muted" style="margin-bottom:4px">Desde</div>
+          <input type="date" name="from" value="{{filters.from}}">
+        </div>
+
+        <div>
+          <div class="muted" style="margin-bottom:4px">Hasta</div>
+          <input type="date" name="to" value="{{filters.to}}">
+        </div>
+
+        <div style="grid-column:1/-1;display:flex;gap:10px;margin-top:6px;flex-wrap:wrap">
+          <button class="btn" type="submit">🔎 Filtrar</button>
+          <a class="btn gray" href="/">Limpiar</a>
+          <a class="btn" href="?{% include 'qs_export.html' %}">⬇ Exportar CSV</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <div class="card">
+    <table>
+      <tr>
+        <th><a href="?{% include 'qs.html' with sort_arg='code' %}">Código</a></th>
+        <th><a href="?{% include 'qs.html' with sort_arg='date' %}">Fecha</a></th>
+        <th><a href="?{% include 'qs.html' with sort_arg='type' %}">Tipo</a></th>
+        <th><a href="?{% include 'qs.html' with sort_arg='severity' %}">Severidad</a></th>
+        <th><a href="?{% include 'qs.html' with sort_arg='status' %}">Estado</a></th>
+        <th><a href="?{% include 'qs.html' with sort_arg='component' %}">Componente</a></th>
+        <th><a href="?{% include 'qs.html' with sort_arg='ticket' %}">Nro Incidente</a></th>
+        <th><a href="?{% include 'qs.html' with sort_arg='src_ip' %}">IP Origen</a></th>
+        <th>Acciones</th>
+      </tr>
+
+      {% for e in page_obj %}
+      <tr>
+        <td>{{e.event_code}}</td>
+        <td>{{e.date}}</td>
+        <td>{{e.type}}</td>
+        <td>{{e.severity}}</td>
+        <td>{{e.status}}</td>
+        <td>{{e.component}}</td>
+        <td>{{e.ticket}}</td>
+        <td>{{e.src_ip}}</td>
+        <td>
+          <a href="/eventos/{{e.id}}/">Ver</a>
+          {% if e.created_by_id == request.user.id %}
+            | <a href="/eventos/{{e.id}}/editar/">Editar</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="9">Sin eventos aún.</td></tr>
+      {% endfor %}
+    </table>
+
+    <!-- PAGINACIÓN -->
+    <div class="pager">
+      <div class="muted">
+        Total: <b>{{total}}</b> — Página <b>{{page_obj.number}}</b> de <b>{{page_obj.paginator.num_pages}}</b>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center">
+        {% if page_obj.has_previous %}
+          <a class="btn" href="?{% include 'qs_page.html' with page=1 %}">⏮</a>
+          <a class="btn" href="?{% include 'qs_page.html' with page=page_obj.previous_page_number %}">◀</a>
+        {% endif %}
+
+        {% if page_obj.has_next %}
+          <a class="btn" href="?{% include 'qs_page.html' with page=page_obj.next_page_number %}">▶</a>
+          <a class="btn" href="?{% include 'qs_page.html' with page=page_obj.paginator.num_pages %}">⏭</a>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Evento {{ ev.event_code }}{% endblock %}
+{% block header %}{{ ev.event_code }}{% endblock %}
+{% block subheader %}Detalle del evento{% endblock %}
+
+{% block top_actions %}
+  <a class="btn" href="/bitacora/">Volver</a>
+  <a class="btn" href="/eventos/{{ ev.id }}/auditoria/">Auditoría</a>
+  {% if can_edit %}
+    <button type="button" class="btn" onclick="SOC_MODAL.open('Cambiar estado - {{ ev.event_code }}', document.getElementById('modal-estado').innerHTML)">Estado</button>
+  {% endif %}
+  {% if can_edit %}<a class="btn success" href="/eventos/{{ ev.id }}/editar/">Editar</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="grid3">
+  <div class="card">
+    <div class="muted">Tipo</div>
+    <div style="font-weight:700">{{ ev.tipo }}</div>
+  </div>
+  <div class="card">
+    <div class="muted">Severidad</div>
+    <div style="font-weight:700">{{ ev.severidad }}</div>
+  </div>
+  <div class="card">
+    <div class="muted">Estado</div>
+    <div style="font-weight:700">{{ ev.estado }}</div>
+  </div>
+</div>
+
+{% if can_edit %}
+<template id="modal-estado">
+  <form method="post" action="/eventos/{{ ev.id }}/estado/" style="display:grid;gap:12px">
+    {% csrf_token %}
+    <div>
+      <label class="muted">Estado</label>
+      <select name="estado" required>
+        {% for v in estado_values %}
+          <option value="{{ v }}" {% if ev.estado == v %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button type="button" class="btn" onclick="SOC_MODAL.close()">Cancelar</button>
+      <button class="btn success" type="submit">Guardar</button>
+    </div>
+  </form>
+</template>
+{% endif %}
+
+<div class="card" style="margin-top:12px">
+  <div class="tablewrap">
+    <table>
+      <tbody>
+        <tr><th style="width:220px">Fecha</th><td>{{ ev.fecha|date:"Y-m-d" }}</td></tr>
+        <tr><th>Componente</th><td>{{ ev.componente }}</td></tr>
+        <tr><th>Responsable</th><td>{{ ev.responsable }}</td></tr>
+        <tr><th>Equipo</th><td>{{ ev.equipo }}</td></tr>
+        <tr><th>Evento de seguridad</th><td>{{ ev.evento_seguridad }}</td></tr>
+        <tr><th>Geolocalización</th><td>{{ ev.geolocalizacion }}</td></tr>
+        <tr><th>IP Origen</th><td>{{ ev.ip_origen }}</td></tr>
+        <tr><th>IP Destino</th><td>{{ ev.ip_destino }}</td></tr>
+        <tr><th>Reputación</th><td>{{ ev.reputacion }}</td></tr>
+        <tr><th>Descripción</th><td style="white-space:normal">{{ ev.descripcion|linebreaksbr }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

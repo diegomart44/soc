@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Editar{% else %}Nuevo{% endif %} evento{% endblock %}
+{% block header %}{% if mode == 'edit' %}Editar evento{% else %}Nuevo evento{% endif %}{% endblock %}
+{% block subheader %}Completar campos SOC y guardar{% endblock %}
+
+{% block top_actions %}
+  <a class="btn" href="/bitacora/">Volver</a>
+  {% if mode == 'edit' %}<a class="btn" href="/eventos/{{ ev.id }}/">Ver</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <form method="post" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+    {% csrf_token %}
+    <div>
+      <label class="muted">Fecha</label>
+      <input type="date" name="fecha" value="{{ ev.fecha|date:'Y-m-d' }}">
+    </div>
+    <div>
+      <label class="muted">Tipo</label>
+      <select name="tipo">
+        {% for v in options.TIPO %}
+          <option value="{{ v }}" {% if ev.tipo == v %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="muted">Severidad</label>
+      <select name="severidad">
+        {% for v in options.SEVERIDAD %}
+          <option value="{{ v }}" {% if ev.severidad == v %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="muted">Estado</label>
+      <select name="estado">
+        {% for v in options.ESTADO %}
+          <option value="{{ v }}" {% if ev.estado == v %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label class="muted">Componente</label>
+      <input name="componente" value="{{ ev.componente }}">
+    </div>
+    <div>
+      <label class="muted">Responsable</label>
+      <input name="responsable" value="{{ ev.responsable }}">
+    </div>
+
+    <div>
+      <label class="muted">Equipo</label>
+      <input name="equipo" value="{{ ev.equipo }}">
+    </div>
+    <div>
+      <label class="muted">Evento de seguridad</label>
+      <input name="evento_seguridad" value="{{ ev.evento_seguridad }}">
+    </div>
+
+    <div>
+      <label class="muted">Geolocalización</label>
+      <input name="geolocalizacion" value="{{ ev.geolocalizacion }}">
+    </div>
+    <div>
+      <label class="muted">Reputación</label>
+      <input name="reputacion" value="{{ ev.reputacion }}">
+    </div>
+
+    <div>
+      <label class="muted">IP Origen</label>
+      <input name="ip_origen" value="{{ ev.ip_origen }}">
+    </div>
+    <div>
+      <label class="muted">IP Destino</label>
+      <input name="ip_destino" value="{{ ev.ip_destino }}">
+    </div>
+
+    <div style="grid-column:1/-1">
+      <label class="muted">Descripción</label>
+      <textarea name="descripcion" rows="5">{{ ev.descripcion }}</textarea>
+    </div>
+
+    <div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn success" type="submit">Guardar</button>
+      <a class="btn" href="{% if mode == 'edit' %}/eventos/{{ ev.id }}/{% else %}/bitacora/{% endif %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

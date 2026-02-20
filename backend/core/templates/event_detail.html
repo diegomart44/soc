@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>{{event.event_code}}</title>
+  <style>
+    body{font-family:Arial;background:#eef2f7;margin:0;padding:20px}
+    a{color:#1f3a56;text-decoration:none}
+    .wrap{max-width:1100px;margin:0 auto}
+    .card{background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.10);padding:16px;margin-bottom:14px}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+    .kv{font-size:14px}
+    .kv b{color:#223}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#1f3a56;color:#fff;font-size:12px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <p><a href="/">← Volver</a></p>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0">{{event.event_code}}</h2>
+      <div>
+        {% if event.severity %}<span class="badge">Severidad: {{event.severity}}</span>{% endif %}
+        {% if event.status %}<span class="badge" style="background:#444">{{event.status}}</span>{% endif %}
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="kv"><b>Fecha:</b> {{event.date}}</div>
+      <div class="kv"><b>Tipo:</b> {{event.type}}</div>
+      <div class="kv"><b>Componente:</b> {{event.component}}</div>
+      <div class="kv"><b>Fuente:</b> {{event.source}}</div>
+      <div class="kv"><b>Nro Incidente:</b>
+{% if event.ticket %}
+  <a href="{{JIRA_BASE_URL}}{{event.ticket}}" target="_blank">
+    {{event.ticket}}
+  </a>
+{% else %}
+  -
+{% endif %}
+
+      <div class="kv"><b>IP Origen:</b> {{event.src_ip}}</div>
+      <div class="kv"><b>IP Destino:</b> {{event.dst_ip}}</div>
+      <div class="kv"><b>Creado por:</b> {{event.created_by}}</div>
+      <div class="kv"><b>Última edición:</b> {{event.updated_by}}</div>
+    </div>
+
+    <div style="margin-top:14px">
+      <div class="kv"><b>Descripción:</b><br>{{event.description|default:"(Sin descripción)"}}</div>
+      <div class="kv" style="margin-top:10px"><b>Seguimiento:</b><br>{{event.follow_up|default:"(Sin seguimiento)"}}</div>
+    </div>
+
+   <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+  {% if can_edit %}
+    <a href="/eventos/{{event.id}}/editar/">✏️ Editar (solo vos)</a>
+  {% endif %}
+  <a href="/eventos/{{event.id}}/auditoria/">📜 Ver auditoría</a>
+</div>
+
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;color:#1f3a56">Timeline / Auditoría</h3>
+    <div style="color:#666">
+      {% if timeline and timeline|length > 0 %}
+        (pendiente de tu auditoría avanzada)
+      {% else %}
+        Sin auditoría
+      {% endif %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

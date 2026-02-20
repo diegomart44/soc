@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block header %}Dashboard SOC{% endblock %}
+{% block subheader %}Resumen operativo y métricas rápidas{% endblock %}
+
+{% block content %}
+
+{{ months_labels|json_script:"monthsLabels" }}
+{{ months_counts|json_script:"monthsCounts" }}
+{{ sev_labels|json_script:"sevLabels" }}
+{{ sev_counts|json_script:"sevCounts" }}
+{{ status_labels|json_script:"statusLabels" }}
+{{ status_counts|json_script:"statusCounts" }}
+
+<div class="grid3">
+  <div class="card">
+    <div class="muted">Total eventos</div>
+    <div class="kpi">{{ kpis.total }}</div>
+  </div>
+  <div class="card">
+    <div class="muted">Abiertos</div>
+    <div class="kpi">{{ kpis.open }}</div>
+  </div>
+  <div class="card">
+    <div class="muted">Críticos</div>
+    <div class="kpi">{{ kpis.critical }}</div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+    <div>
+      <h3 style="margin:0">Tendencia por mes</h3>
+      <div class="muted">Últimos {{ chart_months|length }} meses</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <select id="trendType" style="min-width:180px">
+        <option value="bar">Barras</option>
+        <option value="line">Línea</option>
+      </select>
+      <a class="btn" href="/bitacora/">Ir a Bitácora</a>
+      <a class="btn" href="/auditoria/">Auditoría</a>
+      <a class="btn success" href="/eventos/nuevo/">+ Nuevo evento</a>
+    </div>
+  </div>
+
+  <div style="margin-top:12px">
+    <canvas id="trendChart" height="110"></canvas>
+  </div>
+
+  <div class="tablewrap" style="margin-top:12px">
+    <table>
+      <thead>
+        <tr><th>Mes</th><th>Cantidad</th></tr>
+      </thead>
+      <tbody>
+        {% for r in chart_months %}
+          <tr><td>{{ r.month }}</td><td>{{ r.count }}</td></tr>
+        {% empty %}
+          <tr><td colspan="2" class="muted">Sin datos</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid3" style="margin-top:12px">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h3 style="margin:0">Severidad</h3>
+      <select id="sevType" style="min-width:160px">
+        <option value="pie">Torta</option>
+        <option value="doughnut">Dona</option>
+        <option value="bar">Barras</option>
+      </select>
+    </div>
+    <div style="margin-top:10px"><canvas id="sevChart" height="170"></canvas></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h3 style="margin:0">Estado</h3>
+      <select id="statusType" style="min-width:160px">
+        <option value="pie">Torta</option>
+        <option value="doughnut">Dona</option>
+        <option value="bar">Barras</option>
+      </select>
+    </div>
+    <div style="margin-top:10px"><canvas id="statusChart" height="170"></canvas></div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 8px 0">Top por tipo</h3>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Tipo</th><th>Cantidad</th></tr>
+        </thead>
+        <tbody>
+          {% for r in top_types %}
+            <tr><td>{{ r.tipo }}</td><td>{{ r.count }}</td></tr>
+          {% empty %}
+            <tr><td colspan="2" class="muted">Sin datos</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(function(){
+  function getJSON(id){
+    const el = document.getElementById(id);
+    return el ? JSON.parse(el.textContent) : [];
+  }
+  const monthsLabels = getJSON('monthsLabels');
+  const monthsCounts = getJSON('monthsCounts');
+  const sevLabels = getJSON('sevLabels');
+  const sevCounts = getJSON('sevCounts');
+  const statusLabels = getJSON('statusLabels');
+  const statusCounts = getJSON('statusCounts');
+
+  let trend;
+  function renderTrend(type){
+    const ctx = document.getElementById('trendChart');
+    if(!ctx) return;
+    if(trend) trend.destroy();
+    trend = new Chart(ctx, {
+      type,
+      data: {
+        labels: monthsLabels,
+        datasets: [{
+          label: 'Eventos',
+          data: monthsCounts,
+          tension: 0.25,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: type === 'pie' ? {} : { y: { beginAtZero: true } }
+      }
+    });
+  }
+
+  function renderGeneric(canvasId, type, labels, data){
+    const ctx = document.getElementById(canvasId);
+    if(!ctx) return null;
+    return new Chart(ctx, {
+      type,
+      data: { labels, datasets: [{ data }] },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } },
+      }
+    });
+  }
+
+  let sevChart, statusChart;
+  function rerenderSev(){
+    const type = document.getElementById('sevType')?.value || 'pie';
+    if(sevChart) sevChart.destroy();
+    sevChart = renderGeneric('sevChart', type, sevLabels, sevCounts);
+  }
+  function rerenderStatus(){
+    const type = document.getElementById('statusType')?.value || 'pie';
+    if(statusChart) statusChart.destroy();
+    statusChart = renderGeneric('statusChart', type, statusLabels, statusCounts);
+  }
+
+  renderTrend('bar');
+  rerenderSev();
+  rerenderStatus();
+
+  document.getElementById('trendType')?.addEventListener('change', (e)=>renderTrend(e.target.value));
+  document.getElementById('sevType')?.addEventListener('change', rerenderSev);
+  document.getElementById('statusType')?.addEventListener('change', rerenderStatus);
+})();
+</script>
+{% endblock %}
